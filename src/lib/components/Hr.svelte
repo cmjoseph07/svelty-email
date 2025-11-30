@@ -4,22 +4,28 @@
 		StandardProperties,
 		StandardShorthandProperties
 	} from 'csstype';
-	import { styleToString } from '$lib/utils';
-	import type { HTMLAttributes } from 'svelte/elements';
-	interface $$Props extends Omit<HTMLAttributes<HTMLHRElement>, 'style'> {
+	import { styleToString, tailwindToInlineCss } from '$lib/utils';
+	import type { TailwindSetup } from '$lib/tailwind';
+	import { getContext } from 'svelte';
+
+	interface Props {
 		style?: StandardLonghandProperties & StandardProperties & StandardShorthandProperties;
+		class?: string | undefined;
+		[key: string]: any;
 	}
 
-	export let style: $$Props['style'] = {};
-	let className: string | undefined = undefined;
-	export { className as class };
+	let { style = {}, class: className = undefined, ...rest }: Props = $props();
+
+	const tailwind = getContext<TailwindSetup>('tailwind');
+	const { extraClass, styleInline } = tailwindToInlineCss(tailwind, className || '') || {};
 
 	const styleDefault = {
 		width: '100%',
 		border: 'none',
 		borderTop: '1px solid #eaeaea',
-		...style
+		...style,
+		...styleInline
 	};
 </script>
 
-<hr style={styleToString(styleDefault)} {...$$restProps} class={className}/>
+<hr style={styleToString(styleDefault)} {...rest} class="{className} {extraClass}" />

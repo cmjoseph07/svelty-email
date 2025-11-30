@@ -4,17 +4,27 @@
 		StandardProperties,
 		StandardShorthandProperties
 	} from 'csstype';
-	import { styleToString } from '$lib/utils';
-	import type { HTMLAttributes } from 'svelte/elements';
-	interface $$Props extends Omit<HTMLAttributes<HTMLBodyElement>, 'style'> {
+	import { styleToString, tailwindToInlineCss } from '$lib/utils';
+	import { getContext, type Snippet } from 'svelte';
+	import type { TailwindSetup } from '$lib/tailwind';
+
+	interface Props {
 		style?: StandardLonghandProperties & StandardShorthandProperties & StandardProperties;
+		class?: string | undefined;
+		children?: Snippet;
+		[key: string]: any;
 	}
 
-	export let style = {};
-	let className: string | undefined = undefined;
-	export { className as class };
+	let { style = {}, class: className = undefined, children, ...rest }: Props = $props();
+
+	const tailwind = getContext<TailwindSetup>('tailwind');
+	const { extraClass, styleInline } = tailwindToInlineCss(tailwind, className || '') || {};
 </script>
 
-<body {...$$restProps} style={styleToString(style)} class={className} >
-	<slot />
+<body
+	{...rest}
+	style={styleToString({ ...style, ...styleInline })}
+	class="{className} {extraClass}"
+>
+	{@render children?.()}
 </body>

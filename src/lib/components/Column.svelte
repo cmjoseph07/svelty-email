@@ -4,25 +4,31 @@
 		StandardProperties,
 		StandardShorthandProperties
 	} from 'csstype';
-	import { styleToString } from '$lib/utils';
-	import type { HTMLAttributes } from 'svelte/elements';
-	interface $$Props extends Omit<HTMLAttributes<HTMLTableCellElement>, 'style'> {
+	import { styleToString, tailwindToInlineCss } from '$lib/utils';
+	import type { TailwindSetup } from '$lib/tailwind';
+	import { getContext } from 'svelte';
+
+	interface Props {
 		style?: StandardLonghandProperties & StandardProperties & StandardShorthandProperties;
 		class?: string | undefined;
+		children?: import('svelte').Snippet;
+		[key: string]: any;
 	}
 
-	export let style: $$Props['style'] = {};
-	let className: string | undefined = undefined;
-	export { className as class };
+	let { style = {}, class: className = undefined, children, ...rest }: Props = $props();
+
+	const tailwind = getContext<TailwindSetup>('tailwind');
+	const { extraClass, styleInline } = tailwindToInlineCss(tailwind, className || '') || {};
 
 	const styleDefault = {
 		display: 'inline-flex',
 		justifyContent: 'center',
 		alignItems: 'center',
-		...style
+		...style,
+		...styleInline
 	};
 </script>
 
-<td style={styleToString(styleDefault)} role="row" {...$$restProps} class={className}>
-	<slot />
+<td style={styleToString(styleDefault)} role="row" {...rest} class="{className} {extraClass}">
+	{@render children?.()}
 </td>

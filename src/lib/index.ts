@@ -11,6 +11,9 @@ import Link from './components/Link.svelte';
 import Preview from './components/Preview.svelte';
 import Section from './components/Section.svelte';
 import Text from './components/Text.svelte';
+import Row from './components/Row.svelte';
+import Tailwind from './components/Tailwind.svelte';
+import TailwindHead from './components/TailwindHead.svelte';
 
 import { render } from './render';
 
@@ -30,6 +33,9 @@ export {
 	Preview,
 	Section,
 	Text,
+	Row,
+	Tailwind,
+	TailwindHead,
 	render,
 	styleToString
 };

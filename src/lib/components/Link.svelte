@@ -4,27 +4,39 @@
 		StandardProperties,
 		StandardShorthandProperties
 	} from 'csstype';
-	import { styleToString } from '$lib/utils';
-	import type { HTMLAttributes } from 'svelte/elements';
-	interface $$Props extends Omit<HTMLAttributes<HTMLAnchorElement>, 'style'> {
+	import { styleToString, tailwindToInlineCss } from '$lib/utils';
+	import type { TailwindSetup } from '$lib/tailwind';
+	import { getContext } from 'svelte';
+
+	interface Props {
 		style?: StandardLonghandProperties & StandardShorthandProperties & StandardProperties;
 		target?: string;
 		href: string;
+		class?: string | undefined;
+		children?: import('svelte').Snippet;
+		[key: string]: any;
 	}
 
-	export let style: $$Props['style'] = {};
-	let className: string | undefined = undefined;
-	export { className as class };
-	export let target = '_blank';
-	export let href = '';
+	let {
+		style = {},
+		target = '_blank',
+		href = '',
+		class: className = undefined,
+		children,
+		...rest
+	}: Props = $props();
+
+	const tailwind = getContext<TailwindSetup>('tailwind');
+	const { extraClass, styleInline } = tailwindToInlineCss(tailwind, className || '') || {};
 
 	const styleDefault = {
 		color: '#067df7',
 		textDecoration: 'none',
-		...style
+		...style,
+		...styleInline
 	};
 </script>
 
-<a {...$$restProps} {href} {target} style={styleToString(styleDefault)} class={className}>
-	<slot />
+<a {...rest} {href} {target} style={styleToString(styleDefault)} class="{className} {extraClass}">
+	{@render children?.()}
 </a>
