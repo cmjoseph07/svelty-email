@@ -9,7 +9,7 @@ export const render = async <
   component: Comp,
   props?: Props,
 ) => {
-  const rendered = renderServer(component as any, {
+  const rendered = await renderServer(component as any, {
     props,
   });
 
